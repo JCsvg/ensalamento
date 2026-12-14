@@ -1,0 +1,53 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh configure
+      - uses: jdx/mise-action@v3
+        with:
+          cache: true
+      - run: docker compose up -d --wait db
+      - run: cd api && mise exec -- uv sync --frozen
+      - run: mise run lint && mise run backend
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh configure
+      - uses: jdx/mise-action@v3
+        with:
+          cache: true
+      - run: cd web && mise exec -- npm ci
+      - run: mise run frontend
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh configure
+      - run: docker compose up -d --build
+      - run: curl --fail --retry 25 --retry-delay 3 --retry-all-errors http://localhost:8102/api/v1/rooms
+      - if: failure()
+        run: docker compose logs --tail 40
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh configure
+      - uses: jdx/mise-action@v3
+        with:
+          cache: true
+      - run: cd web && mise exec -- npm ci
+      - run: mise run contract && git diff --exit-code

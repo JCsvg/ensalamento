@@ -1,0 +1,7 @@
+test*
+.venv
+.bundle
+tmp
+log
+__pycache__
+.*
