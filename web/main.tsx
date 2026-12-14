@@ -233,7 +233,7 @@ function App() {
   return (
     <>
       <header>
-        <b>▦ &nbsp; Campus</b>
+        <b>▦ &nbsp; Campus: Software de Ensalamento</b>
         <nav>
           {[
             "Grade",

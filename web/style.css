@@ -5,7 +5,7 @@ body {
   margin: 0;
   color: #172c48;
   font: 15px system-ui;
-  background: #f5f8fc;
+  background: #dceaff;
 }
 header,
 main,
@@ -18,12 +18,12 @@ section {
   flex-wrap: wrap;
 }
 header {
-  background: white;
-  border-bottom: 1px solid #dde3ee;
+  background: #edf5ff;
+  border-bottom: 1px solid #b4cfef;
   padding: 16px 5%;
 }
 header > b {
-  font-size: 24px;
+  font-size: clamp(17px, 2vw, 23px);
   letter-spacing: -1px;
   color: #234ebe;
   margin-right: 35px;
@@ -35,8 +35,8 @@ button,
 input,
 select {
   font: inherit;
-  border: 1px solid #dfe5ef;
-  background: white;
+  border: 1px solid #bfd3ed;
+  background: #edf5ff;
   color: inherit;
   padding: 10px 15px;
   border-radius: 9px;
@@ -60,7 +60,7 @@ aside button {
 }
 .active,
 .selected {
-  background: #e1ebff;
+  background: #bfd9ff;
   color: #173eaf;
 }
 main {
@@ -116,8 +116,8 @@ small {
   display: grid;
   grid-template-columns: 56px repeat(6, 1fr);
   grid-template-rows: 48px repeat(960, 0.8px);
-  background: repeating-linear-gradient(#e8edf6 0 1px, white 1px 48px);
-  border: 1px solid #dfe5ef;
+  background: repeating-linear-gradient(#c1d5f2 0 1px, #eaf3ff 1px 48px);
+  border: 1px solid #bfd3ed;
   border-radius: 14px;
   overflow: hidden;
 }
@@ -140,7 +140,7 @@ small {
   overflow: hidden;
   gap: 4px;
   font-size: 13px;
-  background: #e0eaff;
+  background: #c5dcff;
   color: #173f93;
   border: 0;
   border-left: 4px solid #3868d6;
@@ -158,6 +158,7 @@ time {
   font-weight: 500;
 }
 dialog {
+  background: #eaf3ff;
   position: fixed;
   top: 50%;
   transform: translateY(-50%);
@@ -182,7 +183,7 @@ dialog button {
 }
 section {
   padding: 20px;
-  background: white;
+  background: #edf5ff;
   border-radius: 14px;
   margin-bottom: 12px;
   overflow-wrap: anywhere;
@@ -224,6 +225,7 @@ section {
   margin: 8mm;
 }
 @media print {
+  body, .grade {background: white;}
   header,
   aside,
   .bar button {
