@@ -1,0 +1,14 @@
+.context/
+.env
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.*_cache/
+.bundle/
+log/
+tmp/
+.dart_tool/
+build/
+.flutter*
