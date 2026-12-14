@@ -1,10 +1,10 @@
-# Campus | Ensalamento
+# Campus: Software de Ensalamento
 
 Consulte a semana de uma sala, procure espaços livres e resolva mudanças de sala sem sobrepor duas aulas.
 
 FastAPI, Python 3.14.8, SQLAlchemy, Alembic, React 19, TypeScript, TanStack Query e PostgreSQL 17.
 
-![Tela inicial de Campus | Ensalamento](docs/inicio.png)
+![Tela inicial de Campus: Software de Ensalamento](docs/inicio.png)
 
 ## Execução com Docker
 
