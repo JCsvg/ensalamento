@@ -233,7 +233,15 @@ function App() {
   return (
     <>
       <header>
-        <b>▦ &nbsp; Campus: Software de Ensalamento</b>
+        <div className="brand">
+          <svg viewBox="0 0 40 40" width="38" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M1 12 20 2l19 10v4H1zM4 19h7v13H4zm12 0h8v13h-8zm13 0h7v13h-7zM1 35h38v4H1z"
+            />
+          </svg>
+          Campus <span>Software de Ensalamento</span>
+        </div>
         <nav>
           {[
             "Grade",
@@ -284,12 +292,32 @@ function App() {
       </header>
       <main>
         <aside>
+          {current && (
+            <div className="sign">
+              <span>Bloco {current.building}</span>
+              <strong>{current.code}</strong>
+              <small>{current.capacity} lugares</small>
+              <small>{current.resources.join(" · ")}</small>
+            </div>
+          )}
           <button className="primary" onClick={() => search()}>
-            ⌕ &nbsp; Salas livres
+            <svg
+              width="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 7 7" />
+            </svg>
+            Salas livres
           </button>
-          <h4>SALAS DO CAMPUS</h4>
+          <h4>Salas do campus</h4>
           {rooms.data?.items.map((r) => (
             <button
+              aria-pressed={r.id === id}
               className={r.id === id ? "selected" : ""}
               key={r.id}
               onClick={() => {
@@ -308,12 +336,12 @@ function App() {
         <article>
           <div className="bar">
             <div>
-              <h1>{title}</h1>
-              {tab === "Grade" && (
-                <small>
-                  {current?.capacity} lugares · {current?.resources.join(" · ")}
-                </small>
+              {schedule && (
+                <div className="kicker">
+                  {title} / Semana {start.weekNumber}
+                </div>
               )}
+              <h1>{schedule ? start.toFormat("LLLL yyyy") : title}</h1>
             </div>
             {manager && (
               <button
@@ -349,7 +377,7 @@ function App() {
             )}
           </div>
           {schedule && (
-            <div className="bar">
+            <div className="bar controls">
               <button
                 aria-label="Semana anterior"
                 onClick={() => setStart(start.minus({ weeks: 1 }))}
@@ -369,7 +397,9 @@ function App() {
               <button onClick={() => setStart(now.startOf("week"))}>
                 Hoje
               </button>
-              <small>● Aula &nbsp; 🟠 Evento</small>
+              <small className="legend">
+                <i /> Aula <i /> Evento
+              </small>
               <button onClick={() => print()}>Imprimir</button>
             </div>
           )}
@@ -473,6 +503,10 @@ function App() {
       </main>
       {entry && !form && (
         <dialog open>
+          <div className="kicker">
+            {entry.slot_id ? "Aula" : "Evento"} /{" "}
+            {local(entry.starts_at).toFormat("cccc")}
+          </div>
           <h2>{entry.label}</h2>
           <p>
             Sala {entry.room} · {local(entry.starts_at).toFormat("dd/MM HH:mm")}{" "}

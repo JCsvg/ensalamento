@@ -28,17 +28,29 @@ export function Grade({
         ]?.focus();
       }}
     >
+      <strong className="hour">Hora</strong>
       {Array.from({ length: 6 }, (_, i) => {
         const day = start.plus({ days: i });
         return (
-          <strong key={i} style={{ gridColumn: i + 2, gridRow: 1 }}>
-            {day.toFormat("ccc dd")}
-          </strong>
+          <div
+            key={i}
+            className={
+              day.hasSame(DateTime.now().setZone(zone), "day")
+                ? "day today"
+                : "day"
+            }
+            style={{ gridColumn: i + 2, gridRow: "1 / -1" }}
+          >
+            <strong>
+              {day.toFormat("ccc").replace(".", "")}{" "}
+              <em>{day.toFormat("dd")}</em>
+            </strong>
+          </div>
         );
       })}
       {Array.from({ length: 16 }, (_, i) => (
         <small style={{ gridColumn: 1, gridRow: 2 + i * 60 }} key={i}>
-          {7 + i}h
+          {String(7 + i).padStart(2, "0")}:00
         </small>
       ))}
       {items.map((item) => {
@@ -59,13 +71,14 @@ export function Grade({
             }}
             onClick={() => open(item)}
           >
+            <time>
+              <span>{a.toFormat("ccc dd")} · </span>
+              {a.toFormat("HH:mm")} às {b.toFormat("HH:mm")}
+            </time>
             <b>
               {item.slot_id ? "Aula" : "Evento"} · {item.room}
             </b>
             <span>{item.label}</span>
-            <time>
-              {a.toFormat("ccc HH:mm")} às {b.toFormat("HH:mm")}
-            </time>
           </button>
         );
       })}
