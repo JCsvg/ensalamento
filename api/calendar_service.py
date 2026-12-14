@@ -1,3 +1,4 @@
+from sqlalchemy import text
 from datetime import date, datetime, timedelta, time
 from psycopg.types.json import Jsonb
 from fastapi.encoders import jsonable_encoder
@@ -61,6 +62,18 @@ def compatible(db, room_id, section=None, override=None):
 
 
 def check(db, rows):
+    # Sempre reserve os recursos na mesma ordem. Duas inserções concorrentes
+    # no índice GiST poderiam esperar uma pela outra antes de retornar 409.
+    keys = {
+        (kind, row[key])
+        for row in rows
+        for kind, key in [(1, "room_id"), (2, "teacher_id")]
+    }
+    for kind, resource in sorted(keys):
+        db.execute(
+            text("SELECT pg_advisory_xact_lock(:kind,:resource)"),
+            {"kind": kind, "resource": resource},
+        )
     conflicts = []
     ids = [r["id"] for r in rows if "id" in r]
     for row in rows:

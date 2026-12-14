@@ -1,3 +1,4 @@
+from fastapi.encoders import jsonable_encoder
 import hashlib, os, secrets, smtplib, logging
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -31,7 +32,7 @@ def fail(status, message, code="invalid", **details):
 
 @app.exception_handler(HTTPException)
 def error(_, exc):
-    return JSONResponse({"error": exc.detail}, exc.status_code)
+    return JSONResponse({"error": jsonable_encoder(exc.detail)}, exc.status_code)
 
 
 @app.exception_handler(RequestValidationError)
