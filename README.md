@@ -25,7 +25,7 @@ A senha inicial dos perfis está em `DEMO_PASSWORD` no arquivo local. Consulte o
 
 ### Roteiro de consulta
 
-1. A sala B-201 abre com aulas do semestre. Use as setas para mudar o foco e Enter para abrir os detalhes. Em **Salas livres**, pesquise por data ou por dia da semana no período 1.
+1. A sala B-201 abre com aulas do semestre. No celular, deslize a lista de salas na horizontal. Na grade, use as setas para mudar o foco e Enter para abrir os detalhes. Em **Salas livres**, pesquise por data ou por dia da semana no período 1.
 2. Entre como `professor@campus.test`, abra **Agenda**, escolha uma aula e solicite uma mudança. Use a sala 2 para testar uma alternativa.
 3. Abra uma janela privada como `coordenacao@campus.test`. Em **Pedidos**, aprove a mudança. A grade original libera o horário e a nova sala recebe a aula. Confira o e-mail no Mailpit.
 4. Entre como `admin@campus.test` para gerenciar contas, blocos, salas, períodos e feriados. Os dados iniciais usam departamento 1, professor 3 e turmas de 1 a 6. O perfil `visitante@campus.test` coordena o segundo departamento e permite testar uma recusa 403.
@@ -48,11 +48,11 @@ O [cliente](web/api.ts) mantém o JWT de 15 minutos em memória e compartilha um
 
 `mise run contract` atualiza o OpenAPI e os tipos em TypeScript. Revise os dois arquivos no mesmo commit. Os testes exercitam 30 disputas de criação e 30 de mudança, além de tentar gravar sobreposições diretamente no banco.
 
-![Detalhe da interface](docs/detalhe.png)
+![Detalhes da aula de Algoritmos](docs/detalhe.png)
 
 <details><summary>Versão para celular</summary>
 
-<img src="docs/mobile.png" width="320" alt="Interface em 360 pixels">
+<img src="docs/mobile.png" width="320" alt="Aulas da semana em 360 pixels">
 
 </details>
 
