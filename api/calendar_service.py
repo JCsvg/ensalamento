@@ -1,9 +1,11 @@
-from sqlalchemy import text
-from datetime import date, datetime, timedelta, time
-from psycopg.types.json import Jsonb
+from datetime import date, datetime, time, timedelta
+
 from fastapi.encoders import jsonable_encoder
+from psycopg.types.json import Jsonb
+from sqlalchemy import text
+
 from core import fail, permit, zone
-from schemas import Move, Event
+from schemas import Event, Move
 
 
 def days(db, term_id, weekday):

@@ -1,5 +1,6 @@
-from datetime import datetime, timedelta, time
 import os
+from datetime import datetime, time, timedelta
+
 from core import Database, engine, hasher, zone
 from main import slot
 from schemas import Slot

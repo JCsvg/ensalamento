@@ -1,0 +1,33 @@
+[tools]
+python = "3.14.8"
+uv = "0.13.8"
+node = "22.23.3"
+[env]
+_.file = ".env"
+DATABASE_URL = "postgresql+psycopg://postgres:{{env.POSTGRES_PASSWORD}}@127.0.0.1:58502/salas"
+SMTP_PORT = "10252"
+SECURE_COOKIE = "false"
+
+[tasks."setup"]
+run = '''docker compose up -d --wait db mailpit && (cd api && uv sync --frozen && uv run alembic upgrade head && uv run python seed.py) && cd web && npm ci'''
+
+[tasks."dev"]
+run = '''trap 'kill "$server" 2>/dev/null || true' EXIT; (cd api && exec uv run uvicorn main:app --port 3102) & server=$!; cd web; npm run dev'''
+
+[tasks."backend"]
+run = '''cd api && docker compose exec -T db sh -c "psql -U postgres -tAc \"SELECT datname FROM pg_database\"" | grep -qx salas_test || docker compose exec -T db createdb -U postgres salas_test; export DATABASE_URL="${DATABASE_URL}_test"; uv run alembic upgrade head && ROUNDS=30 uv run pytest -q'''
+
+[tasks."frontend"]
+run = '''cd web && npm test && npm run build'''
+
+[tasks."lint"]
+run = '''cd api && uv run ruff check --isolated --select E9,F,I *.py'''
+
+[tasks."test"]
+run = '''mise run backend && mise run frontend'''
+
+[tasks."db:reset"]
+run = '''docker compose down -v && mise run setup'''
+
+[tasks."contract"]
+run = '''cd api && uv run python -c "from main import app;import json;print(json.dumps(app.openapi(),indent=2))" > ../docs/openapi.json && cd ../web && npx openapi-typescript ../docs/openapi.json -o types.ts'''

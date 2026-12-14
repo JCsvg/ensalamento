@@ -1,14 +1,18 @@
+import os
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
 from datetime import date, datetime, timedelta
+from threading import Barrier
+
+import pytest
 from fastapi.testclient import TestClient
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 from sqlalchemy import text
-from main import app
-from core import Database, engine, zone, attempts
+
 from calendar_service import recurrences
+from core import Database, attempts, engine, zone
+from main import app
 from seed import seed
-import os, pytest
 
 
 @pytest.fixture(scope="module")

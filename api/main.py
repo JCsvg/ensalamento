@@ -1,35 +1,37 @@
 from datetime import datetime, time
+
 from fastapi import Query
-from pydantic import AwareDatetime
 from psycopg.types.json import Jsonb
+from pydantic import AwareDatetime
 from sqlalchemy import text
-from core import app, api, DB, User, zone, fail, permit, hasher
-from schemas import (
-    Named,
-    Account,
-    Room,
-    Term,
-    Holiday,
-    Course,
-    Section,
-    Slot,
-    Reason,
-    Move,
-    Event,
-    Proposal,
-    Page,
-    Occupancy,
-)
+
 from calendar_service import (
-    days,
-    interval,
-    week_range,
+    cancel,
     compatible,
     create,
-    move,
+    days,
     event,
-    cancel,
+    interval,
+    move,
     occupancy,
+    week_range,
+)
+from core import DB, User, api, app, fail, hasher, permit, zone
+from schemas import (
+    Account,
+    Course,
+    Event,
+    Holiday,
+    Move,
+    Named,
+    Occupancy,
+    Page,
+    Proposal,
+    Reason,
+    Room,
+    Section,
+    Slot,
+    Term,
 )
 
 

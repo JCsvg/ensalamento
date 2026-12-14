@@ -1,19 +1,25 @@
-from fastapi.encoders import jsonable_encoder
-import hashlib, os, secrets, smtplib, logging
+import hashlib
+import logging
+import os
+import secrets
+import smtplib
 from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
 from email.message import EmailMessage
 from typing import Annotated
+from zoneinfo import ZoneInfo
+
 import jwt
+from argon2 import PasswordHasher
+from argon2.exceptions import VerificationError
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Request, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from fastapi import FastAPI, Depends, HTTPException, Request, Response, APIRouter
-from fastapi.responses import JSONResponse
-from fastapi.exceptions import RequestValidationError
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from argon2 import PasswordHasher
-from argon2.exceptions import VerificationError
+
 from schemas import Login, Password
 
 zone = ZoneInfo("America/Sao_Paulo")
@@ -72,7 +78,11 @@ def send(address, body):
     msg["Subject"] = "Atualização da agenda"
     msg.set_content(body)
     try:
-        with smtplib.SMTP(os.getenv("SMTP_HOST", "localhost"), 1025, timeout=2) as smtp:
+        with smtplib.SMTP(
+            os.getenv("SMTP_HOST", "localhost"),
+            int(os.getenv("SMTP_PORT", "1025")),
+            timeout=2,
+        ) as smtp:
             smtp.send_message(msg)
     except OSError:
         logging.warning("SMTP indisponível")
