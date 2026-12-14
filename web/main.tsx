@@ -93,6 +93,12 @@ function App() {
     queryKey: ["rooms"],
     queryFn: () => api<{ items: Room[] }>("rooms"),
   });
+  const suggestions = useQuery({
+    queryKey: ["alternatives", entry?.id],
+    enabled: Boolean(entry && form?.path.endsWith("/move")),
+    queryFn: () =>
+      api<{ items: Room[] }>("occupancies/" + entry?.id + "/alternatives"),
+  });
   const current = rooms.data?.items.find((r) => r.id === id);
   const schedule = ["Grade", "Agenda"].includes(tab);
   const endpoint = schedule
@@ -190,13 +196,23 @@ function App() {
         {labels[key]}
         {optional ? " (opcional)" : ""}
         {key === "room_id" ? (
-          <select {...props}>
-            {rooms.data?.items.map((r) => (
-              <option value={r.id} key={r.id}>
-                {r.building}-{r.code} · {r.capacity} lugares
-              </option>
-            ))}
-          </select>
+          <>
+            {form?.path.endsWith("/move") && suggestions.data && (
+              <small>
+                Livres e compatíveis no horário original:{" "}
+                {suggestions.data.items
+                  .map((r) => r.building + "-" + r.code)
+                  .join(", ") || "nenhuma"}
+              </small>
+            )}
+            <select {...props}>
+              {rooms.data?.items.map((r) => (
+                <option value={r.id} key={r.id}>
+                  {r.building}-{r.code} · {r.capacity} lugares
+                </option>
+              ))}
+            </select>
+          </>
         ) : choices[key] ? (
           <select {...props}>
             {optional && <option value="">Todos</option>}

@@ -130,3 +130,28 @@ def test_database_guards(client):
                 dict(room=room, teacher=teacher),
             )
         assert err.value.orig.diag.constraint_name == expected
+
+
+def test_suggestions_and_decision(client):
+    auth = login(client)
+    with Database(engine) as db:
+        row = db.one(
+            "SELECT * FROM occupancies WHERE slot_id=1 AND starts_at>now() ORDER BY starts_at LIMIT 1"
+        )
+    path = f"/api/v1/occupancies/{row['id']}"
+    options = client.get(path + "/alternatives", headers=auth)
+    assert [r["id"] for r in options.json()["items"]] == [2, 3]
+    teacher = login(client, "professor")
+    proposal = dict(
+        occupancy_id=row["id"],
+        room_id=2,
+        label="Troca",
+        starts_at=row["starts_at"].isoformat(),
+        ends_at=row["ends_at"].isoformat(),
+    )
+    response = client.post("/api/v1/requests", headers=teacher, json=proposal)
+    assert response.status_code == 201
+    approve = f"/api/v1/requests/{response.json()['id']}/approve"
+    assert client.post(approve, headers=auth).status_code == 200
+    assert client.post(approve, headers=auth).status_code == 409
+    assert client.get(path + "/history", headers=auth).json()["total"] == 2

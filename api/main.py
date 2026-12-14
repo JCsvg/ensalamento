@@ -449,4 +449,25 @@ def cancel_request(id: int, db: DB, user: User):
     return decide(db, user, id, "cancelado")
 
 
+@api.get("/occupancies/{id}/alternatives")
+def alternatives(id: int, db: DB, user: User):
+    item = occupancy(db, user, id)
+    minimum, kind, resources = 1, "", []
+    if item["slot_id"]:
+        section = db.one(
+            """SELECT s.* FROM slots w JOIN sections s ON s.id=w.section_id
+            WHERE w.id=:slot_id""",
+            **item,
+        )
+        minimum, kind, resources = (
+            section["seats"],
+            section["kind"],
+            section["resources"],
+        )
+    matches = rooms_matching(
+        db, 0, minimum, kind, resources, [(item["starts_at"], item["ends_at"])]
+    )
+    return page(matches, 100, 0)
+
+
 app.include_router(api)
