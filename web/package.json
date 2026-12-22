@@ -6,7 +6,8 @@
   "scripts": {
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "dev": "vite"
+    "dev": "vite",
+    "demo": "vite build --mode demo --base ./ --outDir build/demo"
   },
   "keywords": [],
   "author": "",

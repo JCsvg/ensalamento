@@ -1,3 +1,4 @@
+import { Planner } from "./Planner";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -243,6 +244,7 @@ function App() {
           Campus <span>Software de Ensalamento</span>
         </div>
         <nav>
+          {manager && <a href="?planejar">Simular grade</a>}
           {[
             "Grade",
             ...(user ? ["Agenda", "Pedidos"] : []),
@@ -632,6 +634,11 @@ function App() {
 }
 createRoot(document.querySelector("#root")!).render(
   <QueryClientProvider client={cache}>
-    <App />
+    {import.meta.env.MODE === "demo" ||
+    new URLSearchParams(location.search).has("planejar") ? (
+      <Planner />
+    ) : (
+      <App />
+    )}
   </QueryClientProvider>,
 );

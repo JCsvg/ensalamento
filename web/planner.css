@@ -1,0 +1,196 @@
+.planning {
+  max-width: 1400px;
+  padding: 32px 4%;
+  margin: auto;
+}
+.planner .bar,
+.planner .teacher,
+.choices,
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.planning .bar {
+  justify-content: space-between;
+  margin: 16px 0;
+}
+.planning h1 {
+  font-size: clamp(26px, 3vw, 40px);
+  margin: 5px 0;
+}
+.planning h2 {
+  font-size: 21px;
+  margin-top: 24px;
+}
+.planning button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.planning p {
+  margin: 10px 0 14px;
+}
+.scroll-grid {
+  overflow: auto;
+  border-radius: 12px;
+  margin-top: 18px;
+  background: #f8fbff;
+}
+.planner table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 920px;
+  table-layout: fixed;
+}
+.planner td,
+.planner th {
+  padding: 6px;
+  border: 1px solid var(--line);
+  height: 65px;
+  font-size: 13px;
+}
+.planner th {
+  background: #c7dbff;
+  height: 42px;
+}
+.planner td button {
+  width: 100%;
+  padding: 12px 2px;
+  font-weight: 400;
+}
+.planner [aria-pressed="true"] {
+  background: #174cc5;
+  color: white;
+}
+.lecture-card {
+  padding: 9px;
+  background: #d6e6ff;
+  border-left: 4px solid var(--blue);
+  border-radius: 5px;
+}
+.lecture-card + .lecture-card {
+  margin-top: 4px;
+}
+.lecture-card.s3 {
+  background: #c5f2ec;
+  border-color: #05766f;
+}
+.lecture-card.s2 {
+  background: #ffe6b2;
+  border-color: #cb6500;
+}
+.lecture-card small {
+  display: block;
+  margin-top: 5px;
+}
+.planning .teacher,
+.choice {
+  background: #f6faff;
+  padding: 16px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.teacher div {
+  margin-right: auto;
+}
+.choice {
+  padding: 8px;
+  gap: 5px;
+  margin: 0;
+}
+.choice button {
+  padding: 6px 10px;
+}
+.blocks {
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 16px;
+}
+.blocks summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.block-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.block-row span {
+  min-width: 110px;
+}
+.blocks input[type="number"] {
+  width: 88px;
+}
+.blocks .choices {
+  margin: 15px 0;
+}
+.planner select {
+  max-width: 100%;
+}
+.planner .rooms {
+  margin-top: 12px;
+}
+.rooms label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.rooms input[name="code"] {
+  width: 140px;
+}
+.rooms input[type="checkbox"] {
+  accent-color: var(--blue);
+}
+.rooms .block-row {
+  margin-top: 6px;
+}
+.rooms button,
+.lecture-card {
+  overflow-wrap: anywhere;
+}
+.rooms [role="alert"] {
+  color: #a21f33;
+}
+.planner .block-row label,
+.planner .block-row select,
+.planner .choices label,
+.planner .choices select,
+.planner .bar label,
+.planner .bar select,
+.planner header select {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+}
+.planner .block-row input,
+.planner .choices input {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 4px;
+}
+.planner .block-row input[type="time"],
+.planner .block-row input[type="checkbox"] {
+  width: auto;
+}
+.rooms .block-row label:has(input[type="checkbox"]) {
+  cursor: pointer;
+}
+.rooms input[type="checkbox"] {
+  height: 18px;
+  min-width: 18px;
+}
+.planner .block-row label:has(select) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .planner .rooms select {
+    font-size: 14px;
+    padding: 10px 7px;
+  }
+}
