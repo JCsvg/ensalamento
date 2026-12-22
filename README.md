@@ -1,10 +1,14 @@
 # Campus: Software de Ensalamento
 
+[**Abrir demo**](https://jcsvg.github.io/ensalamento/) · Simulador de grade semanal
+
 Consulte a semana de uma sala, procure espaços livres e resolva mudanças de sala sem sobrepor duas aulas.
 
 FastAPI, Python 3.14.8, SQLAlchemy, Alembic, React 19, TypeScript, TanStack Query e PostgreSQL 17.
 
-![Tela inicial de Campus: Software de Ensalamento](docs/inicio.png)
+[![Campus · Simulador de grade semanal](docs/demo.png)](https://jcsvg.github.io/ensalamento/)
+
+[Tela inicial da versão local](docs/inicio.png)
 
 ## Execução com Docker
 
