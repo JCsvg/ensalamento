@@ -34,8 +34,8 @@
 .scroll-grid {
   overflow: auto;
   margin-top: 18px;
-  background: var(--steel);
-  border: 8px solid #8d9396;
+  background: var(--slot);
+  border: 8px solid var(--frame);
   box-shadow: 0 6px 0 #0003;
 }
 .planner table {
@@ -47,7 +47,7 @@
 .planner td,
 .planner th {
   padding: 5px;
-  border-right: 3px solid #8d9396;
+  border-right: 3px solid var(--frame);
   height: 70px;
   font-size: 14px;
   vertical-align: top;
@@ -55,14 +55,14 @@
 /* cada célula é uma calha com frisos onde a ficha encaixa */
 .planner td {
   background: repeating-linear-gradient(
-    #353c3f 0 2px,
-    #4b5356 2px 3px,
-    #404749 3px 22px
+    var(--frame) 0 1px,
+    var(--slot-line) 1px 3px,
+    var(--slot) 3px 22px
   );
 }
 .planner th {
-  background: var(--paper);
-  border-bottom: 3px solid #8d9396;
+  background: var(--head);
+  border-bottom: 3px solid var(--frame);
   height: 42px;
   font: 700 15px var(--type);
   vertical-align: middle;
@@ -79,9 +79,9 @@
   min-height: 56px;
   padding: 12px 2px;
   font-weight: 400;
-  color: #e4e6e1;
+  color: var(--ink);
   background: none;
-  border: 1px dashed #aab0b2;
+  border: 1px dashed var(--blue);
   box-shadow: none;
 }
 .planner [aria-pressed="true"] {
@@ -100,7 +100,7 @@
 }
 .lecture-card {
   padding: 0 8px 8px;
-  background: var(--paper);
+  background: var(--card1);
   border-top: 10px solid var(--s1);
   box-shadow: 0 3px 0 #0006;
   animation: encaixar 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards;
@@ -115,9 +115,11 @@
   margin-top: 6px;
 }
 .lecture-card.s2 {
+  background: var(--card2);
   border-color: var(--s2);
 }
 .lecture-card.s3 {
+  background: var(--card3);
   border-color: var(--s3);
 }
 .lecture-card small {
@@ -206,7 +208,7 @@ tr:nth-child(n + 4) .lecture-card {
   width: 140px;
 }
 .rooms input[type="checkbox"] {
-  accent-color: var(--stamp);
+  accent-color: var(--blue);
 }
 .rooms .block-row {
   margin-top: 6px;
@@ -216,7 +218,7 @@ tr:nth-child(n + 4) .lecture-card {
   overflow-wrap: anywhere;
 }
 .rooms [role="alert"] {
-  color: #a21f33;
+  color: var(--alert);
 }
 .planner .block-row label,
 .planner .block-row select,
@@ -268,7 +270,7 @@ tr:nth-child(n + 4) .lecture-card {
 .compare > div,
 .campus-map {
   background: var(--paper);
-  border-top: 14px solid var(--manila);
+  border-top: 14px solid var(--tab);
   box-shadow: 0 3px 0 #0003;
   padding: 18px;
 }
@@ -286,7 +288,7 @@ tr:nth-child(n + 4) .lecture-card {
   font-size: 14px;
 }
 .changed {
-  background: var(--manila);
+  background: var(--tab);
 }
 .insights select {
   max-width: 100%;
@@ -294,8 +296,8 @@ tr:nth-child(n + 4) .lecture-card {
 /* planta baixa em papel vegetal */
 .campus-map {
   background:
-    linear-gradient(#1d222414 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, #1d222414 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(#427cff22 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, #427cff22 1px, transparent 1px) 0 0 / 24px 24px,
     var(--paper);
   border: 2px solid var(--ink);
   padding: 32px;

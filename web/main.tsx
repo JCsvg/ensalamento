@@ -1,3 +1,4 @@
+import { ThemeButton } from "./ThemeButton";
 import { Planner } from "./Planner";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -264,6 +265,7 @@ function App() {
             </button>
           ))}
         </nav>
+        <ThemeButton />
         {user ? (
           <>
             <button

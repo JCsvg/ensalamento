@@ -1,3 +1,4 @@
+import { ThemeButton } from "./ThemeButton";
 import { Analysis } from "./Analysis";
 import { useState } from "react";
 import {
@@ -116,6 +117,7 @@ function Course({
             </button>
           ))}
         </nav>
+        <ThemeButton />
         <small>Simulação local</small>
         <select
           aria-label="Curso"
