@@ -194,3 +194,59 @@
     padding: 10px 7px;
   }
 }
+.compare,
+.campus-map {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  margin: 18px 0;
+}
+.compare > div,
+.campus-map {
+  background: #edf4ff;
+  border: 1px solid #cee1fb;
+  padding: 18px;
+  border-radius: 12px;
+}
+.compare button {
+  display: block;
+  margin: 6px 0 16px;
+  width: 100%;
+}
+.diff {
+  display: grid;
+  grid-template-columns: 1fr 2fr 2fr;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid #d2deeb;
+  font-size: 14px;
+}
+.changed {
+  background: #fff0ce;
+}
+.insights select {
+  max-width: 100%;
+}
+.campus-map {
+  background: repeating-linear-gradient(
+    45deg,
+    #d9ede1,
+    #d9ede1 30px,
+    #e8f5ee 31px,
+    #e8f5ee 60px
+  );
+  padding: 32px;
+}
+.campus-map button {
+  padding: 20px;
+  border: 4px solid #fff;
+  box-shadow: 0 4px 0 #7994a6;
+}
+@media (max-width: 700px) {
+  .diff {
+    grid-template-columns: 1fr;
+  }
+  .diff span:last-child:before {
+    content: "Após recálculo · ";
+  }
+}

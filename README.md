@@ -1,6 +1,6 @@
 # Campus: Software de Ensalamento
 
-[**Abrir demo**](https://jcsvg.github.io/ensalamento/) · Simulador de grade semanal
+[**Abrir demo**](https://jcsvg.github.io/ensalamento/) · Grade semanal, comparação de cenários e pré-requisitos
 
 Consulte a semana de uma sala, procure espaços livres e resolva mudanças de sala sem sobrepor duas aulas.
 

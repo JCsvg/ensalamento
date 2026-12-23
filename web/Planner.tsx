@@ -1,3 +1,4 @@
+import { Analysis } from "./Analysis";
 import { useState } from "react";
 import {
   initial,
@@ -105,7 +106,7 @@ function Course({
           Campus <span>Planejamento acadêmico</span>
         </div>
         <nav>
-          {["Grade", "Docentes", "Coordenação"].map((v) => (
+          {["Grade", "Docentes", "Coordenação", "Análise"].map((v) => (
             <button
               key={v}
               className={view === v ? "active" : ""}
@@ -139,7 +140,9 @@ function Course({
                 ? "Grade semanal"
                 : view === "Docentes"
                   ? "Preferências docentes"
-                  : "Coordenação do curso"}
+                  : view === "Análise"
+                    ? "Análise acadêmica"
+                    : "Coordenação do curso"}
             </h1>
           </div>
           <button className="primary" onClick={() => generate()}>
@@ -154,7 +157,16 @@ function Course({
             ? "de " + lengths[0] + " min"
             : "com durações variadas"}
         </p>
-        {view === "Docentes" ? (
+        {view === "Análise" ? (
+          <Analysis
+            course={course}
+            catalog={configured}
+            teachers={teachers}
+            places={places}
+            periods={periods}
+            offered={offered}
+          />
+        ) : view === "Docentes" ? (
           <>
             <div className="bar">
               <select
@@ -319,7 +331,7 @@ function Course({
             das salas.
           </p>
         )}
-        {view !== "Coordenação" && (
+        {view !== "Coordenação" && view !== "Análise" && (
           <div className="scroll-grid">
             <table>
               <thead>
@@ -420,6 +432,7 @@ function Course({
           <button
             onClick={() => {
               localStorage.removeItem(storage);
+              localStorage.removeItem("campus:progress:" + course);
               setConfig({ periods: defaults, teachers: initial });
               setView("Grade");
               show(undefined);
