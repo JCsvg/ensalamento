@@ -33,9 +33,10 @@
 }
 .scroll-grid {
   overflow: auto;
-  border-radius: 12px;
   margin-top: 18px;
-  background: #f8fbff;
+  background: var(--steel);
+  border: 8px solid #8d9396;
+  box-shadow: 0 6px 0 #0003;
 }
 .planner table {
   border-collapse: collapse;
@@ -45,56 +46,119 @@
 }
 .planner td,
 .planner th {
-  padding: 6px;
-  border: 1px solid var(--line);
-  height: 65px;
-  font-size: 13px;
+  padding: 5px;
+  border-right: 3px solid #8d9396;
+  height: 70px;
+  font-size: 14px;
+  vertical-align: top;
+}
+/* cada célula é uma calha com frisos onde a ficha encaixa */
+.planner td {
+  background: repeating-linear-gradient(
+    #353c3f 0 2px,
+    #4b5356 2px 3px,
+    #404749 3px 22px
+  );
 }
 .planner th {
-  background: #c7dbff;
+  background: var(--paper);
+  border-bottom: 3px solid #8d9396;
   height: 42px;
+  font: 700 15px var(--type);
+  vertical-align: middle;
+}
+.planner th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 132px;
+  font-size: 13px;
 }
 .planner td button {
   width: 100%;
+  min-height: 56px;
   padding: 12px 2px;
   font-weight: 400;
+  color: #e4e6e1;
+  background: none;
+  border: 1px dashed #aab0b2;
+  box-shadow: none;
 }
 .planner [aria-pressed="true"] {
-  background: #174cc5;
-  color: white;
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  border-top: 10px solid var(--s1);
+  font-weight: 700;
+  box-shadow: 0 3px 0 #0006;
+}
+.planner td [aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  border-top: 10px solid var(--s1);
 }
 .lecture-card {
-  padding: 9px;
-  background: #d6e6ff;
-  border-left: 4px solid var(--blue);
-  border-radius: 5px;
+  padding: 0 8px 8px;
+  background: var(--paper);
+  border-top: 10px solid var(--s1);
+  box-shadow: 0 3px 0 #0006;
+  animation: encaixar 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards;
+}
+.lecture-card b {
+  display: block;
+  font-size: 16px;
+  padding-top: 6px;
+  line-height: 1.15;
 }
 .lecture-card + .lecture-card {
-  margin-top: 4px;
-}
-.lecture-card.s3 {
-  background: #c5f2ec;
-  border-color: #05766f;
+  margin-top: 6px;
 }
 .lecture-card.s2 {
-  background: #ffe6b2;
-  border-color: #cb6500;
+  border-color: var(--s2);
+}
+.lecture-card.s3 {
+  border-color: var(--s3);
 }
 .lecture-card small {
   display: block;
-  margin-top: 5px;
+  margin-top: 4px;
+  font: 12px/1.3 var(--type);
+}
+tr:nth-child(2) .lecture-card {
+  animation-delay: 0.07s;
+}
+tr:nth-child(3) .lecture-card {
+  animation-delay: 0.14s;
+}
+tr:nth-child(n + 4) .lecture-card {
+  animation-delay: 0.21s;
+}
+@keyframes encaixar {
+  from {
+    opacity: 0;
+    translate: 0 -16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 .planning .teacher,
 .choice {
-  background: #f6faff;
+  background: var(--paper);
   padding: 16px;
-  border-radius: 10px;
+  border-left: 12px solid var(--s3);
+  box-shadow: 0 3px 0 #0003;
   margin: 12px 0;
 }
 .teacher div {
   margin-right: auto;
 }
 .choice {
+  border-left-color: var(--s1);
   padding: 8px;
   gap: 5px;
   margin: 0;
@@ -104,7 +168,7 @@
 }
 .blocks {
   background: var(--paper);
-  border-radius: 10px;
+  box-shadow: 0 3px 0 #0003;
   padding: 16px;
 }
 .blocks summary {
@@ -142,7 +206,7 @@
   width: 140px;
 }
 .rooms input[type="checkbox"] {
-  accent-color: var(--blue);
+  accent-color: var(--stamp);
 }
 .rooms .block-row {
   margin-top: 6px;
@@ -203,10 +267,10 @@
 }
 .compare > div,
 .campus-map {
-  background: #edf4ff;
-  border: 1px solid #cee1fb;
+  background: var(--paper);
+  border-top: 14px solid var(--manila);
+  box-shadow: 0 3px 0 #0003;
   padding: 18px;
-  border-radius: 12px;
 }
 .compare button {
   display: block;
@@ -218,29 +282,28 @@
   grid-template-columns: 1fr 2fr 2fr;
   gap: 10px;
   padding: 12px;
-  border-bottom: 1px solid #d2deeb;
+  border-bottom: 1px dashed var(--line);
   font-size: 14px;
 }
 .changed {
-  background: #fff0ce;
+  background: var(--manila);
 }
 .insights select {
   max-width: 100%;
 }
+/* planta baixa em papel vegetal */
 .campus-map {
-  background: repeating-linear-gradient(
-    45deg,
-    #d9ede1,
-    #d9ede1 30px,
-    #e8f5ee 31px,
-    #e8f5ee 60px
-  );
+  background:
+    linear-gradient(#1d222414 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, #1d222414 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--paper);
+  border: 2px solid var(--ink);
   padding: 32px;
 }
 .campus-map button {
   padding: 20px;
-  border: 4px solid #fff;
-  box-shadow: 0 4px 0 #7994a6;
+  border: 5px double var(--ink);
+  font-family: var(--type);
 }
 @media (max-width: 700px) {
   .diff {
@@ -249,4 +312,9 @@
   .diff span:last-child:before {
     content: "Após recálculo · ";
   }
+}
+/* a análise é uma página corrida, não uma fileira */
+.planner .insights {
+  display: block;
+  border: 0;
 }
