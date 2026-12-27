@@ -41,7 +41,7 @@ export const rooms: Room[] = [
   { code: "B-202", capacity: 40, lab: false },
   { code: "L-101", capacity: 32, lab: true },
 ];
-function section(
+export function section(
   name: string,
   start: number,
   n: number,
@@ -168,7 +168,7 @@ function choices(
             : "Conflito entre horários, salas, matrículas ou carga docente";
   return { subject, options, reason };
 }
-function fits(a: Assignment, selected: Assignment[]) {
+export function fits(a: Assignment, selected: Assignment[]) {
   return !selected.some(
     (b) =>
       a.slot === b.slot &&

@@ -11,6 +11,10 @@ export const prerequisites: Record<string, string[]> = {
   "Banco de dados": ["Estruturas de dados"],
   Redes: ["Sistemas digitais"],
   "Engenharia de software": ["Algoritmos"],
+  "Interação humano-computador": ["Programação web"],
+  "Modelagem de processos": ["Fundamentos de SI"],
+  "Gestão de projetos": ["Fundamentos de SI"],
+  "Análise de dados": ["Matemática discreta"],
 };
 export function forecast(catalog: Subject[], done: string[], limit: number) {
   const completed = new Set(done);

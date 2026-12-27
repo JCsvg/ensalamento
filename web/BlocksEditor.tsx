@@ -6,7 +6,7 @@ export function BlocksEditor({
   apply,
 }: {
   current: string[];
-  apply: (next: string[]) => void;
+  apply: (next: string[]) => boolean;
 }) {
   const [draft, set] = useState(() => current.map(parseBlock));
   const [message, tell] = useState("");
@@ -106,8 +106,7 @@ export function BlocksEditor({
           className="primary"
           onClick={() => {
             try {
-              apply(formatBlocks(draft));
-              tell("Blocos salvos.");
+              tell(apply(formatBlocks(draft)) ? "Blocos salvos." : "");
             } catch (e) {
               tell((e as Error).message);
             }
