@@ -15,6 +15,7 @@ export function Analysis({
   periods,
   catalog,
   course,
+  current,
 }: {
   teachers: Teacher[];
   offered: Subject[];
@@ -22,6 +23,7 @@ export function Analysis({
   periods: string[];
   catalog: Subject[];
   course: string;
+  current?: Assignment[];
 }) {
   const [failure, change] = useState("");
   const [where, room] = useState(places[0]?.code);
@@ -30,11 +32,22 @@ export function Analysis({
     JSON.parse(localStorage.getItem(key) || "[]"),
   );
   const [limit, pace] = useState(3);
-  const [focus, select] = useState("Algoritmos");
+  const [focus, select] = useState(catalog[0].name);
   const forecasted = forecast(catalog, done, limit);
   const faculty = teachers.filter((t) => "t" + t.name !== failure);
   const available = places.filter((r) => "r" + r.code !== failure);
-  const original = plan(teachers, offered, places, periods.length);
+  const generated = plan(teachers, offered, places, periods.length);
+  // Com grade na tela (gerada ou ajustada à mão), é ela a referência.
+  const original = current
+    ? {
+        ...generated,
+        assignments: current,
+        total: new Set(current.map((a) => a.subject)).size,
+        pending: generated.pending.filter(
+          (p) => !current.some((a) => a.subject.name === p.name),
+        ),
+      }
+    : generated;
   const revised = failure
     ? plan(faculty, offered, available, periods.length)
     : original;
@@ -47,18 +60,16 @@ export function Analysis({
           a.teacher.name,
         ].join(" · ")
       : "Pendente";
+  const count = (n: number, one: string, many: string) =>
+    n + " " + (n === 1 ? one : many);
   const summary = (p: typeof original) => {
     const { usage, gaps, first } = quality(p.assignments, periods.length);
-    return (
-      p.total +
-      " turmas · " +
-      first +
-      " primeiras escolhas · " +
-      usage +
-      "% dos assentos ocupados · " +
-      gaps +
-      " blocos de janela docente"
-    );
+    return [
+      count(p.total, "turma", "turmas"),
+      count(first, "primeira escolha", "primeiras escolhas"),
+      usage + "% dos assentos ocupados",
+      count(gaps, "bloco de janela docente", "blocos de janela docente"),
+    ].join(" · ");
   };
   return (
     <section className="insights">
@@ -144,8 +155,12 @@ export function Analysis({
             {r.capacity} lugares ·{" "}
             {r.enabled === false || "r" + r.code === failure
               ? "Fechada"
-              : revised.assignments.filter((a) => a.room === r).length +
-                " aulas"}
+              : count(
+                  revised.assignments.filter((a) => a.room.code === r.code)
+                    .length,
+                  "aula",
+                  "aulas",
+                )}
           </button>
         ))}
       </div>
@@ -172,6 +187,7 @@ export function Analysis({
                   <label>
                     <input
                       type="checkbox"
+                      aria-label={"Concluída: " + s.name}
                       checked={done.includes(s.name)}
                       onChange={() => {
                         const next = done.includes(s.name)
@@ -209,7 +225,13 @@ export function Analysis({
           ))}
         </select>
       </label>
-      <h3>{forecasted.terms.length} semestres restantes</h3>
+      <h3>
+        {count(
+          forecasted.terms.length,
+          "semestre restante",
+          "semestres restantes",
+        )}
+      </h3>
       {forecasted.terms.map((t, i) => (
         <p key={i}>
           Período {i + 1} · {t.join(", ")}

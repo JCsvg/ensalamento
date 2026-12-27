@@ -10,6 +10,14 @@ FastAPI, Python 3.14.8, SQLAlchemy, Alembic, React 19, TypeScript, TanStack Quer
 
 [Tela inicial da versão local](docs/inicio.png)
 
+## Simulador de grade
+
+A demo gera a grade no navegador para Ciência da Computação e Sistemas de Informação, com turmas, docentes e salas fictícios.
+
+- **Mover**, em cada aula, marca os horários válidos, oferece troca quando uma só aula impede e explica cada bloqueio. A regra está em [moves.ts](web/moves.ts).
+- A grade fica salva no navegador, por curso. **Copiar link** leva grade e configuração no próprio endereço, e quem abre decide se guarda.
+- A impressão sai em uma página A4 paisagem com o nome do curso.
+
 ## Execução com Docker
 
 Use Docker Compose e OpenSSL. Na raiz do clone, rode uma vez `sh configure` para gerar o arquivo local `.env` com valores aleatórios. O script preserva um arquivo existente.

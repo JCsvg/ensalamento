@@ -1,58 +1,118 @@
 import { ThemeButton } from "./ThemeButton";
 import { Analysis } from "./Analysis";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  initial,
   days,
+  fits,
   periods as defaults,
-  subjects,
   plan,
-  extra,
-  rooms,
+  type Assignment,
   type Room,
   type Teacher,
 } from "./schedule";
+import { books, courseBook, courses } from "./courses";
+import { apply, options, type Option } from "./moves";
+import {
+  fromLink,
+  pack,
+  toLink,
+  unpack,
+  type Config,
+  type Shared,
+} from "./saved";
 import "./planner.css";
 import { BlocksEditor } from "./BlocksEditor";
-import { RoomsEditor, LessonsEditor, type Rules } from "./RoomsEditor";
+import { RoomsEditor, LessonsEditor } from "./RoomsEditor";
 import { parseBlock, remap, remapSlots } from "./blocks";
-const courses = ["Ciência da Computação", "Sistemas de Informação"];
+const count = (n: number, one: string, many: string) =>
+  n + " " + (n === 1 ? one : many);
+const COURSE = "campus-demo-course";
+const storageFor = (course: string) => "campus-demo-planner-v2-" + course;
+const read = () => fromLink(location.hash, courses);
+
 export function Planner() {
-  const [course, choose] = useState(courses[0]);
-  return <Course key={course} course={course} choose={choose} />;
+  const [link, setLink] = useState(read);
+  const [course, setCourse] = useState(() => {
+    const last = localStorage.getItem(COURSE);
+    return link?.course ?? (courses.includes(last!) ? last! : courses[0]);
+  });
+  useEffect(() => {
+    const changed = () => {
+      const next = read();
+      setLink(next);
+      if (next) setCourse(next.course);
+    };
+    window.addEventListener("hashchange", changed);
+    return () => window.removeEventListener("hashchange", changed);
+  }, []);
+  function leave() {
+    history.replaceState(null, "", location.pathname + location.search);
+    setLink(undefined);
+  }
+  return (
+    <Course
+      key={course + (link ? location.hash : "")}
+      course={course}
+      choose={(next) => {
+        localStorage.setItem(COURSE, next);
+        leave();
+        setCourse(next);
+      }}
+      link={link}
+      leave={leave}
+    />
+  );
+}
+/* Configuração guardada antes de existirem dados por curso segue com os antigos. */
+function load(course: string): Config {
+  const saved = JSON.parse(localStorage.getItem(storageFor(course)) || "null");
+  if (saved) return { catalog: "cc", ...saved };
+  const catalog = courseBook(course);
+  return { catalog, periods: defaults, teachers: books[catalog].teachers };
 }
 function Course({
   course,
   choose,
+  link,
+  leave,
 }: {
   course: string;
   choose: (s: string) => void;
+  link?: Shared;
+  leave: () => void;
 }) {
-  const [include, toggle] = useState(false);
-  const storage = "campus-demo-planner-v2-" + course;
-  const [config, setConfig] = useState<{
-    periods: string[];
-    teachers: Teacher[];
-    places?: Room[];
-    rules?: Rules;
-  }>(
-    () =>
-      JSON.parse(localStorage.getItem(storage) || "null") ?? {
-        periods: defaults,
-        teachers: initial,
-      },
-  );
-  const { periods, teachers, places = rooms, rules = {} } = config;
-  const configured = [...subjects, extra].map((s) => ({
+  const storage = storageFor(course);
+  const [config, setConfig] = useState(() => link?.config ?? load(course));
+  const [include, toggle] = useState(!!config.grade?.include);
+  const book = books[config.catalog ?? "cc"];
+  const { periods, teachers, places = book.rooms, rules = {} } = config;
+  const configured = [...book.subjects, book.extra].map((s) => ({
     ...s,
     lessons: rules[s.name] ?? s.lessons,
   }));
-  const additional = configured[subjects.length];
+  const additional = configured[book.subjects.length];
   const offered = include ? configured : configured.slice(0, -1);
 
   const lengths = Array.from(
     new Set(periods.map((p) => parseBlock(p).minutes)),
   );
+  // Grade recebida por link só é guardada quando a pessoa pede.
+  function persist(next: Config) {
+    if (!link) localStorage.setItem(storage, JSON.stringify(next));
+    setConfig(next);
+  }
+  function store(next: Config) {
+    if (
+      config.grade?.moved &&
+      !confirm(
+        "Mudar a configuração apaga a grade e as trocas feitas à mão. Continuar?",
+      )
+    )
+      return false;
+    persist({ ...next, grade: undefined });
+    setMoving(undefined);
+    return true;
+  }
   function update(teachers: Teacher[], nextPeriods = periods) {
     const available = places.map((room) =>
       room.available
@@ -62,18 +122,77 @@ function Course({
           }
         : room,
     );
-    store({ ...config, teachers, periods: nextPeriods, places: available });
-  }
-  function store(next: typeof config) {
-    localStorage.setItem(storage, JSON.stringify(next));
-    setConfig(next);
-    show(undefined);
+    return store({
+      ...config,
+      teachers,
+      periods: nextPeriods,
+      places: available,
+    });
   }
   const [index, select] = useState(0);
-  const [result, show] = useState<ReturnType<typeof plan>>();
-
   const [view, setView] = useState("Grade");
+  const [moving, setMoving] = useState<{ s: string; l: number }>();
+  const [only, restrict] = useState("");
+  const [why, explain] = useState<string[]>([]);
+  const [copied, tell] = useState(false);
   const teacher = teachers[index];
+
+  // A grade guardada é remontada a cada desenho; o resto vem do gerador.
+  const current =
+    config.grade && unpack(config.grade.at, offered, teachers, places);
+  const result = current && assemble(current);
+  function assemble(rows: Assignment[]) {
+    const base = plan(teachers, offered, places, periods.length, additional);
+    const offer = base.suggestions;
+    const free =
+      offer.length > 0 &&
+      offer.every((a) => fits(a, rows)) &&
+      rows.filter((a) => a.teacher === offer[0].teacher).length +
+        offer.length <=
+        offer[0].teacher.limit;
+    return {
+      assignments: rows,
+      total: new Set(rows.map((a) => a.subject)).size,
+      pending: base.pending.filter(
+        (p) => !rows.some((a) => a.subject.name === p.name),
+      ),
+      limited: base.limited,
+      suggestions: free ? offer : [],
+      suggestion: free ? offer[0] : undefined,
+    };
+  }
+  const chosen =
+    moving &&
+    result?.assignments.find(
+      (a) => a.subject.name === moving.s && a.lesson === moving.l,
+    );
+  const targets =
+    chosen &&
+    options(
+      result!.assignments,
+      chosen,
+      places,
+      days.length * periods.length,
+      only || undefined,
+    );
+  function pick(a?: Assignment) {
+    setMoving(a && { s: a.subject.name, l: a.lesson });
+    restrict("");
+    explain([]);
+  }
+  function choice(option: Option) {
+    if (option.kind === "blocked") return explain(option.reasons);
+    persist({
+      ...config,
+      grade: {
+        include,
+        moved: true,
+        at: pack(apply(result!.assignments, chosen!, option)),
+      },
+    });
+    pick();
+  }
+
   function save(changes: Partial<Teacher>) {
     const next = teachers.map((t, i) =>
       i === index ? { ...t, approved: false, ...changes } : t,
@@ -87,17 +206,58 @@ function Course({
     save({ choices });
   }
   function generate(withExtra = include) {
+    if (
+      config.grade?.moved &&
+      !confirm("Gerar de novo apaga as trocas feitas à mão. Continuar?")
+    )
+      return;
     toggle(withExtra);
-    show(
-      plan(
-        teachers,
-        withExtra ? configured : configured.slice(0, -1),
-        places,
-        periods.length,
-        additional,
-      ),
+    const next = plan(
+      teachers,
+      withExtra ? configured : configured.slice(0, -1),
+      places,
+      periods.length,
+      additional,
     );
+    persist({
+      ...config,
+      grade: { include: withExtra, moved: false, at: pack(next.assignments) },
+    });
+    pick();
     setView("Grade");
+  }
+  async function share() {
+    const url = location.href.split("#")[0] + toLink({ course, config });
+    try {
+      await navigator.clipboard.writeText(url);
+      tell(true);
+      setTimeout(() => tell(false), 2500);
+    } catch {
+      prompt("Copie o link da grade", url);
+    }
+  }
+  function keep() {
+    if (
+      localStorage.getItem(storage) &&
+      !confirm("Substituir o que está guardado neste curso?")
+    )
+      return;
+    localStorage.setItem(storage, JSON.stringify(config));
+    localStorage.setItem("campus-demo-course", course);
+    leave();
+  }
+  function restore() {
+    if (
+      !confirm("Restaurar o exemplo? As alterações deste curso serão apagadas.")
+    )
+      return;
+    localStorage.removeItem(storage);
+    localStorage.removeItem("campus:progress:" + course);
+    setConfig(load(course));
+    setView("Grade");
+    pick();
+    toggle(false);
+    select(0);
   }
   const approved = teachers.filter((t) => t.approved).length;
   return (
@@ -118,7 +278,7 @@ function Course({
           ))}
         </nav>
         <ThemeButton />
-        <small>Simulação local</small>
+        <small>Simulação local · dados fictícios</small>
         <select
           aria-label="Curso"
           value={course}
@@ -131,11 +291,38 @@ function Course({
         {import.meta.env.MODE !== "demo" && <a href="./">Voltar ao Campus</a>}
       </header>
       <div className="planning">
+        <p className="print-only">
+          Campus · {course} · dados fictícios de exemplo
+        </p>
+        {link && (
+          <div className="notice">
+            <span>Grade recebida por link, ainda não guardada.</span>
+            <button className="primary" onClick={keep}>
+              Guardar neste navegador
+            </button>
+            <button onClick={leave}>Voltar à minha</button>
+          </div>
+        )}
+        {course === courses[1] && config.catalog !== "si" && !link && (
+          <p className="notice">
+            Há dados salvos da versão anterior. Use Restaurar exemplo para ver
+            os de Sistemas de Informação.
+          </p>
+        )}
         <div className="bar">
           <div>
             <small>
-              {offered.reduce((n, s) => n + s.lessons.length, 0)} aulas semanais
-              · {places.filter((r) => r.enabled !== false).length} salas ativas
+              {count(
+                offered.reduce((n, s) => n + s.lessons.length, 0),
+                "aula semanal",
+                "aulas semanais",
+              )}{" "}
+              ·{" "}
+              {count(
+                places.filter((r) => r.enabled !== false).length,
+                "sala ativa",
+                "salas ativas",
+              )}
             </small>
             <h1>
               {view === "Grade"
@@ -153,8 +340,8 @@ function Course({
         </div>
         <p>
           {approved} de {teachers.length} docentes aprovados ·{" "}
-          {subjects.length + Number(include)} turmas · {periods.length}{" "}
-          {periods.length === 1 ? "bloco" : "blocos"}{" "}
+          {count(offered.length, "turma", "turmas")} ·{" "}
+          {count(periods.length, "bloco", "blocos")}{" "}
           {lengths.length === 1
             ? "de " + lengths[0] + " min"
             : "com durações variadas"}
@@ -163,6 +350,7 @@ function Course({
           <Analysis
             course={course}
             catalog={configured}
+            current={result?.assignments}
             teachers={teachers}
             places={places}
             periods={periods}
@@ -238,7 +426,7 @@ function Course({
                 <option value="" disabled>
                   Adicionar disciplina
                 </option>
-                {[...subjects, extra]
+                {configured
                   .filter((s) => !teacher.choices.includes(s.name))
                   .map((s) => (
                     <option key={s.name}>{s.name}</option>
@@ -276,8 +464,12 @@ function Course({
                   <b>{t.name}</b>
                   <p>{t.choices.join(" › ") || "Sem disciplinas"}</p>
                   <small>
-                    {t.available.length} horários livres · Limite de {t.limit}{" "}
-                    blocos
+                    {count(
+                      t.available.length,
+                      "horário livre",
+                      "horários livres",
+                    )}{" "}
+                    · Limite de {count(t.limit, "bloco", "blocos")}
                   </small>
                 </div>
                 <button
@@ -307,14 +499,19 @@ function Course({
         ) : result ? (
           <div role="status">
             <strong>
-              {result.total} turmas alocadas · {result.assignments.length} aulas
-              ·{" "}
-              {
+              {count(result.total, "turma alocada", "turmas alocadas")} ·{" "}
+              {count(result.assignments.length, "aula", "aulas")} ·{" "}
+              {count(
                 result.assignments.filter((a) => a.rank === 0 && a.lesson === 0)
-                  .length
-              }{" "}
-              primeiras escolhas
-            </strong>
+                  .length,
+                "primeira escolha",
+                "primeiras escolhas",
+              )}
+              {config.grade?.moved && " · ajustada à mão"}
+            </strong>{" "}
+            <button className="share" onClick={share}>
+              {copied ? "Link copiado" : "Copiar link"}
+            </button>
             {result.limited && (
               <p>
                 Busca limitada a 30 mil tentativas. Pode haver outra combinação.
@@ -332,6 +529,37 @@ function Course({
             Coordenação. A grade considera os alunos matriculados e a capacidade
             das salas.
           </p>
+        )}
+        {view === "Grade" && chosen && (
+          <div className="moving" role="status">
+            <span>
+              Movendo <b>{chosen.subject.name}</b> ({chosen.teacher.name},{" "}
+              {chosen.room.code}). Escolha um horário.
+            </span>
+            <label>
+              Sala{" "}
+              <select
+                value={only}
+                onChange={(e) => {
+                  restrict(e.target.value);
+                  explain([]);
+                }}
+              >
+                <option value="">Melhor disponível</option>
+                {places.map((r) => (
+                  <option key={r.code}>{r.code}</option>
+                ))}
+              </select>
+            </label>
+            <button onClick={() => pick()}>Cancelar</button>
+            {why.length > 0 && (
+              <ul>
+                {why.map((reason) => (
+                  <li key={reason}>{reason}</li>
+                ))}
+              </ul>
+            )}
+          </div>
         )}
         {view !== "Coordenação" && view !== "Análise" && (
           <div className="scroll-grid">
@@ -376,7 +604,9 @@ function Course({
                                 <div
                                   key={a.subject.name}
                                   className={
-                                    "lecture-card s" + a.subject.semester
+                                    "lecture-card s" +
+                                    a.subject.semester +
+                                    (a === chosen ? " chosen" : "")
                                   }
                                 >
                                   <b>{a.subject.name}</b>
@@ -395,8 +625,25 @@ function Course({
                                     {a.room.capacity} lugares ·{" "}
                                     {a.subject.semester}º sem.
                                   </small>
+                                  <button
+                                    className="pick"
+                                    aria-pressed={a === chosen}
+                                    aria-label={"Mover " + a.subject.name}
+                                    onClick={() =>
+                                      pick(a === chosen ? undefined : a)
+                                    }
+                                  >
+                                    {a === chosen ? "Cancelar" : "Mover"}
+                                  </button>
                                 </div>
                               ))
+                          )}
+                          {view === "Grade" && targets && (
+                            <Target
+                              option={targets[slot]}
+                              label={d + " " + p}
+                              choose={choice}
+                            />
                           )}
                         </td>
                       );
@@ -410,9 +657,9 @@ function Course({
         {view === "Grade" && result?.suggestion && (
           <div className="teacher">
             <div>
-              <b>Oferta adicional possível · {extra.name}</b>
+              <b>Oferta adicional possível · {additional.name}</b>
               <p>
-                {extra.students.length} interessados ·{" "}
+                {additional.students.length} interessados ·{" "}
                 {result.suggestion.teacher.name}
                 {result.suggestions.map((a) => (
                   <span key={a.lesson} style={{ display: "block" }}>
@@ -431,21 +678,36 @@ function Course({
           </button>
         )}
         <div className="bar">
-          <button
-            onClick={() => {
-              localStorage.removeItem(storage);
-              localStorage.removeItem("campus:progress:" + course);
-              setConfig({ periods: defaults, teachers: initial });
-              setView("Grade");
-              show(undefined);
-              toggle(false);
-              select(0);
-            }}
-          >
-            Restaurar exemplo
-          </button>
+          {!link && <button onClick={restore}>Restaurar exemplo</button>}
         </div>
       </div>
     </div>
+  );
+}
+function Target({
+  option,
+  label,
+  choose,
+}: {
+  option: Option;
+  label: string;
+  choose: (o: Option) => void;
+}) {
+  if (option.kind === "here") return null;
+  const text =
+    option.kind === "move"
+      ? "Mover para cá · " + option.room.code
+      : option.kind === "swap"
+        ? "Trocar com " + option.other.subject.name
+        : "Bloqueado";
+  return (
+    <button
+      className={"target " + option.kind}
+      aria-label={text + ", " + label}
+      title={option.kind === "blocked" ? option.reasons.join(" ") : undefined}
+      onClick={() => choose(option)}
+    >
+      {text}
+    </button>
   );
 }
