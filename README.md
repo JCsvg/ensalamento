@@ -87,4 +87,4 @@ Abra uma issue com o comportamento esperado. Crie uma branch como `feat/3-filtro
 
 Considere a mudança pronta quando o fluxo principal e o caso de erro passarem, a documentação refletir a interface e as verificações do [CI](.github/workflows/ci.yml) estiverem verdes.
 
-Implementação de referência para estudo, desenvolvida com assistência de IA.
+Implementação de referência para estudo.
